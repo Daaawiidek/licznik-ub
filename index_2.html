@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odliczanie do UB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    color: #fff; overflow: hidden;
+  }
+
+  /* obwódka z krążącym światłem */
+  .card {
+    position: relative; width: 820px; padding: 3px; border-radius: 18px;
+    overflow: hidden; isolation: isolate;
+    box-shadow: 0 18px 60px rgba(0,0,0,.55);
+  }
+  .card::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 160%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 250deg,
+                #FFC300 300deg, #FF4A1C 330deg, transparent 360deg);
+    animation: spin 5s linear infinite; z-index: -2;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: 18px;
+    background: radial-gradient(120% 90% at 50% 0%, #1d1a15 0%, #0b0a09 70%);
+    z-index: -1;
+  }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  .inner { padding: 34px 44px 36px; text-align: center; position: relative; }
+
+  /* nagłówek z błyskiem */
+  .title {
+    font-family: "Anton", Impact, sans-serif;
+    font-size: 54px; letter-spacing: 5px; text-transform: uppercase; line-height: 1;
+    background: linear-gradient(100deg, #FFC300 0%, #fff 40%, #FFC300 50%, #FF4A1C 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sheen 3.2s ease-in-out infinite;
+  }
+  @keyframes sheen { 0% { background-position: 100% 0; } 60%,100% { background-position: 0 0; } }
+  .sub {
+    margin-top: 10px; font-size: 15px; font-weight: 800; letter-spacing: 6px;
+    text-transform: uppercase; color: #9d958a;
+  }
+
+  /* duża liczba dni */
+  .days-wrap { margin-top: 24px; display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+  .days { display: flex; gap: 8px; }
+  .tile {
+    position: relative; font-family: "Anton", Impact, sans-serif;
+    background: linear-gradient(180deg, #221e18, #15130f);
+    border: 1px solid rgba(255,195,0,.22); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px rgba(0,0,0,.4);
+    text-align: center; color: #fff;
+  }
+  .tile.big { width: 120px; height: 150px; font-size: 130px; line-height: 150px; }
+  .tile.mid { width: 84px; height: 110px; font-size: 92px; line-height: 110px; }
+  .tile.mid.sec { color: #FFC300; }
+  .tile::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+    background: rgba(0,0,0,.55);
+  }
+  .tick { animation: tick .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes tick {
+    0% { transform: translateY(-14px) scale(.92); opacity: 0; filter: brightness(1.8); }
+    100% { transform: none; opacity: 1; filter: none; }
+  }
+  .days-label {
+    font-family: "Anton", Impact, sans-serif; font-size: 40px; letter-spacing: 3px;
+    color: #FFC300; padding-bottom: 14px;
+  }
+
+  /* godziny, minuty, sekundy */
+  .hms { margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .colon { font-family: "Anton", Impact, sans-serif; font-size: 64px; color: #FF4A1C; line-height: 110px; }
+  .unit { font-size: 12px; font-weight: 800; letter-spacing: 4px; color: #9d958a; margin-top: 10px; text-transform: uppercase; }
+  .unit-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* pasek postępu */
+  .bar { margin: 28px auto 0; width: 100%; height: 10px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: visible; position: relative; }
+  .bar i {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 6px;
+    background: linear-gradient(90deg, #FF4A1C, #FFC300);
+    box-shadow: 0 0 18px rgba(255,195,0,.55);
+    transition: width 1s linear;
+  }
+  .bar i::after {
+    content: ""; position: absolute; right: -4px; top: 50%; width: 14px; height: 14px;
+    transform: translateY(-50%); border-radius: 50%; background: #fff;
+    box-shadow: 0 0 14px #FFC300, 0 0 28px #FF4A1C;
+  }
+  .foot { margin-top: 12px; font-size: 13px; font-weight: 800; letter-spacing: 4px; color: #6f685d; text-transform: uppercase; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="inner">
+    <div class="title" id="title">Odliczanie do UB</div>
+    <div class="sub">zostało jeszcze</div>
+
+    <div class="days-wrap">
+      <div class="days" id="days"></div>
+      <div class="days-label">DNI</div>
+    </div>
+
+    <div class="hms">
+      <div class="unit-wrap"><div class="tile mid" id="h"></div><div class="unit">godz</div></div>
+      <div class="colon">:</div>
+      <div class="unit-wrap"><div class="tile mid" id="m"></div><div class="unit">min</div></div>
+      <div class="colon">:</div>
+      <div class="unit-wrap"><div class="tile mid sec" id="s"></div><div class="unit">sek</div></div>
+    </div>
+
+    <div class="bar"><i id="bar"></i></div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<script>
+  // ===== USTAWIENIA =====
+  const TITLE  = "Odliczanie do UB";
+  const TARGET = new Date("2027-11-03T00:00:00+01:00"); // koniec odliczania (Warszawa)
+  const START  = new Date("2026-12-17T00:00:00+01:00"); // początek paska postępu
+  // ======================
+
+  document.getElementById("title").textContent = TITLE;
+  document.getElementById("foot").textContent = "";
+
+  const daysBox = document.getElementById("days");
+  const els = { h: document.getElementById("h"), m: document.getElementById("m"), s: document.getElementById("s") };
+  const bar = document.getElementById("bar");
+  const total = TARGET - START;
+  const pad = n => String(n).padStart(2, "0");
+
+  // tworzy kafelki dla liczby dni (min. 3 cyfry)
+  let dayTiles = [];
+  function buildDays(n) {
+    const str = String(n).padStart(3, "0");
+    if (dayTiles.length !== str.length) {
+      daysBox.innerHTML = "";
+      dayTiles = [...str].map(() => {
+        const t = document.createElement("div");
+        t.className = "tile big";
+        daysBox.appendChild(t);
+        return t;
+      });
+    }
+    [...str].forEach((c, i) => setTile(dayTiles[i], c, "big"));
+  }
+
+  function setTile(el, value, _kind) {
+    if (el.textContent !== value) {
+      el.textContent = value;
+      el.classList.remove("tick");
+      void el.offsetWidth;          // restart animacji
+      el.classList.add("tick");
+    }
+  }
+
+  function tick() {
+    const now = new Date();
+    const left = Math.max(0, TARGET - now);
+    const days = Math.floor(left / 86400000);
+    const h = Math.floor(left / 3600000) % 24;
+    const m = Math.floor(left / 60000) % 60;
+    const s = Math.floor(left / 1000) % 60;
+
+    buildDays(days);
+    setTile(els.h, pad(h));
+    setTile(els.m, pad(m));
+    setTile(els.s, pad(s));
+
+    const done = Math.min(100, Math.max(0, (1 - left / total) * 100));
+    bar.style.width = done.toFixed(3) + "%";
+    document.getElementById("foot").textContent = done.toFixed(1) + "% drogi za nami";
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
